@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="212" viewBox="0 0 900 212" role="img" aria-labelledby="langTitle langDesc" text-rendering="geometricPrecision">
+  <title id="langTitle">majorOUC language mix</title>
+  <desc id="langDesc">Language distribution across public repositories: TypeScript 48.9%, Java 30.2%, Rust 10.5%, CSS 7.7%, Other 2.7%.</desc>
+  <defs>
+    <linearGradient id="lbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F5F5F7"/>
+    </linearGradient>
+    <radialGradient id="lglow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#EDE4FF" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#EDE4FF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="lclip"><rect x="6" y="6" width="888" height="200" rx="28"/></clipPath>
+    <style>.sans { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; }</style>
+  </defs>
+  <g clip-path="url(#lclip)">
+    <rect x="6" y="6" width="888" height="200" fill="url(#lbg)"/>
+    <circle cx="830" cy="20" r="200" fill="url(#lglow)"/>
+    <text x="46" y="58" class="sans" font-size="30" font-weight="700" letter-spacing="-0.6" fill="#1D1D1F">Code, in color.</text>
+    <text x="854" y="58" text-anchor="end" class="sans" font-size="13" fill="#86868B">Across public repositories</text>
+    <text x="46" y="86" class="sans" font-size="14" fill="#6E6E73">TypeScript leads at 48.9%, followed by Java and Rust.</text>
+<rect x="46.0" y="112" width="389.2" height="28" rx="7" fill="#0A84FF"/><rect x="438.2" y="112" width="240.4" height="28" rx="7" fill="#FF9F0A"/><rect x="681.5" y="112" width="83.8" height="28" rx="7" fill="#FF375F"/><rect x="768.3" y="112" width="61.5" height="28" rx="7" fill="#BF5AF2"/><rect x="832.9" y="112" width="21.1" height="28" rx="7" fill="#C7C7CC"/>
+<circle cx="51.0" cy="167.5" r="4.5" fill="#0A84FF"/><text x="62.0" y="172" class="sans" font-size="14" font-weight="500" fill="#1D1D1F">TypeScript</text><text x="142.9" y="172" class="sans" font-size="12.5" fill="#6E6E73">48.9%</text><circle cx="212.6" cy="167.5" r="4.5" fill="#FF9F0A"/><text x="223.6" y="172" class="sans" font-size="14" font-weight="500" fill="#1D1D1F">Java</text><text x="262.4" y="172" class="sans" font-size="12.5" fill="#6E6E73">30.2%</text><circle cx="374.2" cy="167.5" r="4.5" fill="#FF375F"/><text x="385.2" y="172" class="sans" font-size="14" font-weight="500" fill="#1D1D1F">Rust</text><text x="424.0" y="172" class="sans" font-size="12.5" fill="#6E6E73">10.5%</text><circle cx="535.8" cy="167.5" r="4.5" fill="#BF5AF2"/><text x="546.8" y="172" class="sans" font-size="14" font-weight="500" fill="#1D1D1F">CSS</text><text x="577.9" y="172" class="sans" font-size="12.5" fill="#6E6E73">7.7%</text><circle cx="697.4" cy="167.5" r="4.5" fill="#C7C7CC"/><text x="708.4" y="172" class="sans" font-size="14" font-weight="500" fill="#1D1D1F">Other</text><text x="754.9" y="172" class="sans" font-size="12.5" fill="#6E6E73">2.7%</text>
+  </g>
+  <rect x="6.5" y="6.5" width="887" height="199" rx="27.5" fill="none" stroke="#D2D2D7" stroke-opacity="0.65"/>
+</svg>
