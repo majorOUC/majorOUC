@@ -19,7 +19,7 @@
   <img src="https://img.shields.io/github/followers/majorOUC?label=Followers&style=flat&labelColor=1d1d1f&color=0071e3&logo=github&logoColor=white" alt="followers" />
 </div>
 
-## 技术栈
+## Tech stack
 
 <div align="center">
   <img src="https://skillicons.dev/icons?i=java,ts,rust,react,vite,tailwind,cloudflare,git,github&theme=light" alt="skill icons" />
@@ -33,7 +33,7 @@
   <img src="./assets/starred.svg" alt="Recently starred repositories, charted by star count" width="100%" />
 </div>
 
-## GitHub 数据
+## GitHub in numbers
 
 <div align="center">
   <img src="./assets/activity.svg" alt="Contribution momentum: monthly public contributions since October 2024" width="100%" />
@@ -41,7 +41,7 @@
   <img src="./assets/languages.svg" alt="Language distribution across public repositories" width="100%" />
 </div>
 
-## 找到我
+## Find me
 
 <p align="center">
   <a href="https://github.com/majorOUC">GitHub</a>
