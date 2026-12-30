@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="76" viewBox="0 0 900 76" role="img" aria-labelledby="nowTitle nowDesc" text-rendering="geometricPrecision">
+  <title id="nowTitle">Currently</title>
+  <desc id="nowDesc">Brewing coffee, shipping code; tuning backends until they sing; tinkering with AI tools; turning small ideas into tools; reading source code for fun.</desc>
+  <defs>
+    <linearGradient id="nowIcon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A84FF"/>
+      <stop offset="0.55" stop-color="#5E5CE6"/>
+      <stop offset="1" stop-color="#BF5AF2"/>
+    </linearGradient>
+    <linearGradient id="nowBg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1E242F"/>
+      <stop offset="1" stop-color="#141922"/>
+    </linearGradient>
+    <clipPath id="nowWindow"><rect x="330" y="29" width="286" height="26"/></clipPath>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .line { font-size: 16px; font-weight: 500; fill: #F5F5F7; }
+    </style>
+  </defs>
+
+  <rect x="270" y="14" width="360" height="48" rx="24" fill="url(#nowBg)" stroke="#FFFFFF" stroke-opacity="0.14"/>
+  <rect x="286" y="23" width="30" height="30" rx="9" fill="url(#nowIcon)"/>
+  <rect x="291.5" y="34" width="3" height="8" rx="1.5" fill="#FFFFFF">
+    <animate attributeName="height" values="6;14;8;16;6" dur="1.2s" repeatCount="indefinite"/>
+    <animate attributeName="y" values="40;32;38;30;40" dur="1.2s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="297" y="34" width="3" height="8" rx="1.5" fill="#FFFFFF">
+    <animate attributeName="height" values="15;6;13;5;15" dur="1.5s" repeatCount="indefinite"/>
+    <animate attributeName="y" values="31;40;33;41;31" dur="1.5s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="302.5" y="34" width="3" height="8" rx="1.5" fill="#FFFFFF">
+    <animate attributeName="height" values="9;16;6;12;9" dur="1.05s" repeatCount="indefinite"/>
+    <animate attributeName="y" values="37;30;40;34;37" dur="1.05s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="308" y="34" width="3" height="8" rx="1.5" fill="#FFFFFF">
+    <animate attributeName="height" values="12;5;15;7;12" dur="1.35s" repeatCount="indefinite"/>
+    <animate attributeName="y" values="34;41;31;39;34" dur="1.35s" repeatCount="indefinite"/>
+  </rect>
+
+  <g clip-path="url(#nowWindow)">
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -34;0 -34;0 -68;0 -68;0 -102;0 -102;0 -136;0 -136;0 -170;0 0" keyTimes="0;0.17;0.20;0.36;0.39;0.55;0.58;0.74;0.77;0.93;0.97;1" dur="20s" repeatCount="indefinite"/>
+      <text x="330" y="46" class="sans line">brewing coffee, shipping code</text>
+      <text x="330" y="80" class="sans line">tuning backends until they sing</text>
+      <text x="330" y="114" class="sans line">tinkering with AI tools, daily</text>
+      <text x="330" y="148" class="sans line">turning small ideas into tools</text>
+      <text x="330" y="182" class="sans line">reading source code for fun</text>
+      <text x="330" y="216" class="sans line">brewing coffee, shipping code</text>
+    </g>
+  </g>
+</svg>

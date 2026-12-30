@@ -1,6 +1,7 @@
 <div align="center">
   <a href="https://github.com/majorOUC">
-    <img src="./assets/banner.svg" alt="majorOUC — Backend developer. Indie AI toolmaker." width="100%" />
+    <img src="./assets/banner.svg#gh-light-mode-only" alt="majorOUC — Backend developer. Indie AI toolmaker." width="100%" />
+    <img src="./assets/banner-dark.svg#gh-dark-mode-only" alt="majorOUC — Backend developer. Indie AI toolmaker." width="100%" />
   </a>
 </div>
 
@@ -11,7 +12,8 @@
 </div>
 
 <div align="center">
-  <img src="./assets/now.svg" alt="Currently: brewing coffee, shipping code; tuning backends until they sing; tinkering with AI tools; turning small ideas into tools; reading source code for fun" />
+  <img src="./assets/now.svg#gh-light-mode-only" alt="Currently: brewing coffee, shipping code; tuning backends until they sing; tinkering with AI tools; turning small ideas into tools; reading source code for fun" />
+  <img src="./assets/now-dark.svg#gh-dark-mode-only" alt="Currently: brewing coffee, shipping code; tuning backends until they sing; tinkering with AI tools; turning small ideas into tools; reading source code for fun" />
 </div>
 
 <div align="center">
@@ -22,7 +24,8 @@
 ## Tech stack
 
 <div align="center">
-  <img src="https://skillicons.dev/icons?i=java,ts,rust,react,vite,tailwind,cloudflare,git,github&theme=light" alt="skill icons" />
+  <img src="https://skillicons.dev/icons?i=java,ts,rust,react,vite,tailwind,cloudflare,git,github&theme=light#gh-light-mode-only" alt="skill icons" />
+  <img src="https://skillicons.dev/icons?i=java,ts,rust,react,vite,tailwind,cloudflare,git,github&theme=dark#gh-dark-mode-only" alt="skill icons" />
 </div>
 
 <p align="center"><sub>Java, TypeScript, Rust, React, Tauri, Cloudflare, Hono, Redis</sub></p>
@@ -30,15 +33,18 @@
 ## Recently starred
 
 <div align="center">
-  <img src="./assets/starred.svg" alt="Recently starred repositories, charted by star count" width="100%" />
+  <img src="./assets/starred.svg#gh-light-mode-only" alt="Recently starred repositories, charted by star count (light theme)" width="100%" />
+  <img src="./assets/starred-dark.svg#gh-dark-mode-only" alt="Recently starred repositories, charted by star count (dark theme)" width="100%" />
 </div>
 
 ## GitHub in numbers
 
 <div align="center">
-  <img src="./assets/activity.svg" alt="Contribution momentum: monthly public contributions since October 2024" width="100%" />
+  <img src="./assets/activity.svg#gh-light-mode-only" alt="Contribution momentum: monthly public contributions since October 2024 (light theme)" width="100%" />
+  <img src="./assets/activity-dark.svg#gh-dark-mode-only" alt="Contribution momentum: monthly public contributions since October 2024 (dark theme)" width="100%" />
 
-  <img src="./assets/languages.svg" alt="Language distribution across public repositories" width="100%" />
+  <img src="./assets/languages.svg#gh-light-mode-only" alt="Language distribution across public repositories (light theme)" width="100%" />
+  <img src="./assets/languages-dark.svg#gh-dark-mode-only" alt="Language distribution across public repositories (dark theme)" width="100%" />
 </div>
 
 ## Find me
@@ -49,4 +55,5 @@
   <a href="https://coffee-atlas-31p.pages.dev/">Coffee Atlas</a>
 </p>
 
-<img src="./assets/footer.svg" alt="footer" width="100%" />
+<img src="./assets/footer.svg#gh-light-mode-only" alt="footer" width="100%" />
+<img src="./assets/footer-dark.svg#gh-dark-mode-only" alt="footer" width="100%" />

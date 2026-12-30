@@ -513,6 +513,42 @@ ${starCount === 0 ? `<text x="44" y="140" class="sans" font-size="14" fill="#6E6
 `;
 
 // ---------------------------------------------------------------------------
+// Dark theme variants
+// ---------------------------------------------------------------------------
+// Light templates are the single source of truth. Dark variants are derived with
+// a deterministic palette swap so both themes stay structurally identical.
+function makeDark(svg) {
+  const q = String.fromCharCode(34);
+  let out = svg;
+  const swap = (from, to) => {
+    out = out.replaceAll(from, to);
+  };
+  swap(`stop-color=${q}#FFFFFF${q}/>`, `stop-color=${q}#171D27${q}/>`);
+  swap(`stop-color=${q}#F5F5F7${q}/>`, `stop-color=${q}#0E131B${q}/>`);
+  swap(`stop-color=${q}#0A84FF${q} stop-opacity=${q}0.30${q}`, `stop-color=${q}#4DA3FF${q} stop-opacity=${q}0.34${q}`);
+  swap(`stop-color=${q}#0A84FF${q} stop-opacity=${q}0.02${q}`, `stop-color=${q}#4DA3FF${q} stop-opacity=${q}0.03${q}`);
+  swap(`stop-color=${q}#DCE9FF${q} stop-opacity=${q}0.75${q}`, `stop-color=${q}#4DA3FF${q} stop-opacity=${q}0.14${q}`);
+  swap(`stop-color=${q}#DCE9FF${q} stop-opacity=${q}0.7${q}`, `stop-color=${q}#4DA3FF${q} stop-opacity=${q}0.14${q}`);
+  swap(`stop-color=${q}#DCE9FF${q} stop-opacity=${q}0${q}`, `stop-color=${q}#4DA3FF${q} stop-opacity=${q}0${q}`);
+  swap(`stop-color=${q}#EDE4FF${q} stop-opacity=${q}0.65${q}`, `stop-color=${q}#5E5CE6${q} stop-opacity=${q}0.16${q}`);
+  swap(`stop-color=${q}#EDE4FF${q} stop-opacity=${q}0${q}`, `stop-color=${q}#5E5CE6${q} stop-opacity=${q}0${q}`);
+  swap(`height=${q}26${q} rx=${q}13${q} fill=${q}#1D1D1F${q}`, `height=${q}26${q} rx=${q}13${q} fill=${q}#F5F5F7${q}`);
+  swap(`font-size=${q}12${q} font-weight=${q}600${q} fill=${q}#FFFFFF${q}`, `font-size=${q}12${q} font-weight=${q}600${q} fill=${q}#111318${q}`);
+  swap(`stroke=${q}#1D1D1F${q} stroke-opacity=${q}0.22${q}`, `stroke=${q}#F5F5F7${q} stroke-opacity=${q}0.28${q}`);
+  swap(`fill=${q}#1D1D1F${q}`, `fill=${q}#F5F5F7${q}`);
+  swap(`fill=${q}#6E6E73${q}`, `fill=${q}#A1A1A6${q}`);
+  swap(`fill=${q}#86868B${q}`, `fill=${q}#8E8E93${q}`);
+  swap(`stroke=${q}#D2D2D7${q} stroke-opacity=${q}0.75${q}`, `stroke=${q}#FFFFFF${q} stroke-opacity=${q}0.18${q}`);
+  swap(`stroke=${q}#D2D2D7${q} stroke-opacity=${q}0.45${q}`, `stroke=${q}#FFFFFF${q} stroke-opacity=${q}0.09${q}`);
+  swap(`stroke=${q}#D2D2D7${q} stroke-opacity=${q}0.65${q}`, `stroke=${q}#FFFFFF${q} stroke-opacity=${q}0.14${q}`);
+  swap(`stroke=${q}#E5E5EA${q}`, `stroke=${q}#FFFFFF${q} stroke-opacity=${q}0.10${q}`);
+  swap(`fill=${q}#E8E8ED${q}`, `fill=${q}#FFFFFF${q} fill-opacity=${q}0.10${q}`);
+  swap(`fill=${q}#C7C7CC${q}`, `fill=${q}#8E8E93${q}`);
+  swap(`stroke=${q}#FFFFFF${q} stroke-width=${q}2${q}`, `stroke=${q}#0E131B${q} stroke-width=${q}2${q}`);
+  return out.replaceAll("#0A84FF", "#4DA3FF");
+}
+
+// ---------------------------------------------------------------------------
 // Write
 // ---------------------------------------------------------------------------
 const assetsDir = resolve(ROOT, "assets");
@@ -520,7 +556,10 @@ await mkdir(assetsDir, { recursive: true });
 await writeFile(resolve(assetsDir, "activity.svg"), activitySvg, "utf8");
 await writeFile(resolve(assetsDir, "languages.svg"), languagesSvg, "utf8");
 await writeFile(resolve(assetsDir, "starred.svg"), starredSvg, "utf8");
-console.log("Wrote assets/activity.svg, assets/languages.svg, assets/starred.svg");
+await writeFile(resolve(assetsDir, "activity-dark.svg"), makeDark(activitySvg), "utf8");
+await writeFile(resolve(assetsDir, "languages-dark.svg"), makeDark(languagesSvg), "utf8");
+await writeFile(resolve(assetsDir, "starred-dark.svg"), makeDark(starredSvg), "utf8");
+console.log("Wrote light and dark variants for activity, languages and starred cards.");
 console.log(`  contributions: ${totalContributions} since ${sinceLabel}; active days ${activeDays}; longest streak ${longestStreak}; peak day ${peakDay}; current streak ${currentStreak}`);
 console.log(`  languages: ${visibleLangs.map((lang) => `${lang.name} ${lang.display.toFixed(1)}%`).join(", ")}`);
 console.log(`  starred: ${starred.map((repo) => `${repo.full} (${repo.stars} stars, ${repo.starredAt.slice(0, 10)})`).join("; ")}`);

@@ -31,12 +31,12 @@ jobs:
 
       - name: Commit changes
         run: |
-          if git diff --quiet -- assets/activity.svg assets/languages.svg assets/starred.svg; then
+          if git diff --quiet -- assets/activity.svg assets/activity-dark.svg assets/languages.svg assets/languages-dark.svg assets/starred.svg assets/starred-dark.svg; then
             echo "Stats are already up to date."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/activity.svg assets/languages.svg assets/starred.svg
+          git add assets/activity.svg assets/activity-dark.svg assets/languages.svg assets/languages-dark.svg assets/starred.svg assets/starred-dark.svg
           git commit -m "chore: refresh profile stats"
           git push
