@@ -59,7 +59,10 @@ const [user, repos] = await Promise.all([
   api(`https://api.github.com/users/${USERNAME}/repos?per_page=100&sort=pushed`),
 ]);
 
-const own = repos.filter((repo) => !repo.fork);
+// Exclude forks and this profile repository itself from language and activity stats.
+const own = repos.filter(
+  (repo) => !repo.fork && repo.name.toLowerCase() !== USERNAME.toLowerCase()
+);
 const stars = repos.reduce((sum, repo) => sum + (repo.stargazers_count || 0), 0);
 
 const languageBytes = {};
