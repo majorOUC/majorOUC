@@ -38,12 +38,32 @@
 
 ## Recently starred
 
-<div align="center">
+<!-- STARRED:START -->
+<p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/starred-dark.svg" />
-    <img src="./assets/starred.svg" alt="Recently starred repositories, charted by star count" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/starred-header-dark.svg" />
+    <img src="./assets/starred-header.svg" alt="Starred lately — repositories I recently starred" width="100%" />
   </picture>
-</div>
+</p>
+
+<p align="center">
+  <a href="https://github.com/WonderLantern/wonder-lantern-z30">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/starred-1-dark.svg" />
+      <img src="./assets/starred-1.svg" alt="WonderLantern / wonder-lantern-z30 — 835 stars" width="100%" />
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/bcefghj/ai-agent-interview-guide">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/starred-2-dark.svg" />
+      <img src="./assets/starred-2.svg" alt="bcefghj / ai-agent-interview-guide — 4269 stars" width="100%" />
+    </picture>
+  </a>
+</p>
+<!-- STARRED:END -->
 
 ## GitHub in numbers
 

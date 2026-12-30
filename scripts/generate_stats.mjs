@@ -3,20 +3,20 @@
  * Generate the three self-hosted cards used by the majorOUC profile README:
  *   - assets/activity.svg     contribution momentum (area chart + metrics)
  *   - assets/languages.svg    language mix (segmented bar + legend)
- *   - assets/starred.svg      recently starred repositories (bar list)
+ *   - assets/starred-header.svg + starred-1..N.svg  recently starred repositories, one clickable row each
  *
  * Usage: GITHUB_TOKEN=... node scripts/generate_stats.mjs
  * The token needs read access to public data (repo scope is plenty).
  * GitHub Actions provides GITHUB_TOKEN automatically.
  */
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const USERNAME = "majorOUC";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const TOKEN = process.env.GITHUB_TOKEN?.trim();
-const MAX_STARRED = 4;
+const MAX_STARRED = 5;
 
 if (!TOKEN) {
   console.error("GITHUB_TOKEN is required to read contribution history.");
@@ -254,19 +254,23 @@ if (otherDisplay >= 0.05) {
 const topLanguage = languageRows[0];
 
 // Recently starred repositories.
-const starred = (Array.isArray(starredRaw) ? starredRaw : []).slice(0, MAX_STARRED).map((item) => {
-  const repo = item.repo;
-  return {
-    full: repo.full_name,
-    owner: repo.owner?.login || repo.full_name.split("/")[0],
-    name: repo.name,
-    description: DESC_OVERRIDES[repo.full_name] || repo.description || "",
-    language: repo.language || "",
-    stars: repo.stargazers_count || 0,
-    starredAt: item.starred_at,
-  };
-});
-const totalStarred = Array.isArray(starredRaw) ? starredRaw.length : 0;
+const starredAll = Array.isArray(starredRaw) ? starredRaw : [];
+const starred = [...starredAll]
+  .sort((a, b) => new Date(b.starred_at).getTime() - new Date(a.starred_at).getTime())
+  .slice(0, MAX_STARRED)
+  .map((item) => {
+    const repo = item.repo;
+    return {
+      full: repo.full_name,
+      owner: repo.owner?.login || repo.full_name.split("/")[0],
+      name: repo.name,
+      description: DESC_OVERRIDES[repo.full_name] || repo.description || "",
+      language: repo.language || "",
+      stars: repo.stargazers_count || 0,
+      starredAt: item.starred_at,
+    };
+  });
+const totalStarred = starredAll.length;
 
 // ---------------------------------------------------------------------------
 // assets/activity.svg
@@ -437,80 +441,91 @@ ${languageLegend}
 `;
 
 // ---------------------------------------------------------------------------
-// assets/starred.svg
+// assets/starred-header.svg + assets/starred-1..N.svg
 // ---------------------------------------------------------------------------
 const starW = 900;
-const rowH = 118;
-const headerH = 112;
 const starCount = starred.length;
-const starH = starCount > 0 ? headerH + starCount * rowH + 16 : 180;
+const starHeaderH = starCount === 0 ? 132 : 104;
+const starRowH = 112;
 const maxStarCount = Math.max(1, ...starred.map((repo) => repo.stars));
-const starGradientDefs = [];
-const starRows = starred.map((repo, i) => {
-  const baseY = headerH + i * rowH;
+const starCountLabel = totalStarred > MAX_STARRED ? `Latest ${starCount}` : `${starCount} ${starCount === 1 ? "repository" : "repositories"}`;
+const starDesc = starCount > 0 ? starred.map((repo) => `${repo.full} by ${repo.owner}, ${repo.stars} stars, starred ${formatDate(repo.starredAt)}`).join("; ") : "No starred repositories yet.";
+
+const starHeaderSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${starW}" height="${starHeaderH}" viewBox="0 0 ${starW} ${starHeaderH}" role="img" aria-labelledby="starHeaderTitle starHeaderDesc" text-rendering="geometricPrecision">
+  <title id="starHeaderTitle">Starred lately</title>
+  <desc id="starHeaderDesc">${esc(starDesc)}</desc>
+  <defs>
+    <linearGradient id="shbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F5F5F7"/>
+    </linearGradient>
+    <radialGradient id="shglow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#DCE9FF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#DCE9FF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="shclip"><rect x="6" y="6" width="888" height="${starHeaderH - 12}" rx="26"/></clipPath>
+    <style>.sans { font-family: ${FONT_STACK}; }</style>
+  </defs>
+  <g clip-path="url(#shclip)">
+    <rect x="6" y="6" width="888" height="${starHeaderH - 12}" fill="url(#shbg)"/>
+    <circle cx="820" cy="26" r="200" fill="url(#shglow)"/>
+    <text x="44" y="58" class="sans" font-size="30" font-weight="700" letter-spacing="-0.6" fill="#1D1D1F">Starred lately.</text>
+    <text x="856" y="58" text-anchor="end" class="sans" font-size="13" fill="#86868B">${starCountLabel}</text>
+    <text x="44" y="82" class="sans" font-size="14" fill="#6E6E73">A short list of repositories I recently starred.</text>
+    ${starCount === 0 ? `<text x="44" y="114" class="sans" font-size="14" fill="#6E6E73">Nothing starred yet.</text>` : ""}
+  </g>
+  <rect x="6.5" y="6.5" width="887" height="${starHeaderH - 13}" rx="25.5" fill="none" stroke="#D2D2D7" stroke-opacity="0.65"/>
+</svg>`;
+
+const starRowSvgs = starred.map((repo, i) => {
   const [fromColor, toColor] = ICON_GRADIENTS[i % ICON_GRADIENTS.length];
   const gradId = `sg${i}`;
-  starGradientDefs.push(`<linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${fromColor}"/><stop offset="1" stop-color="${toColor}"/></linearGradient>`);
-  const description = truncate(repo.description || "No description provided.", 736, 13.5);
+  const description = truncate(repo.description || "No description provided.", 744, 13.5);
   const language = repo.language;
   const languageColor = LANG_COLORS[language] || "#8E8E93";
   const languageBlock = language
-    ? `<circle cx="124" cy="${baseY + 67.5}" r="4" fill="${languageColor}"/><text x="134" y="${baseY + 72}" class="sans" font-size="12" fill="#6E6E73">${esc(language)}</text>`
+    ? `<circle cx="117" cy="73.5" r="4" fill="${languageColor}"/><text x="127" y="78" class="sans" font-size="12" fill="#6E6E73">${esc(language)}</text>`
     : "";
-  const dateX = language ? 134 + approxWidth(language, 12) + 16 : 118;
+  const dateX = language ? 127 + approxWidth(language, 12) + 16 : 112;
   const dateText = `Starred ${formatDate(repo.starredAt)}`;
   const numberText = fmt(repo.stars);
   const numberWidth = approxWidth(numberText, 16);
   const starX = 856 - numberWidth - 20;
-  const barWidth = Math.max(6, Math.round((repo.stars / maxStarCount) * 736));
-  const divider = i < starCount - 1 ? `<line x1="44" y1="${baseY + rowH - 6}" x2="856" y2="${baseY + rowH - 6}" stroke="#E5E5EA"/>` : "";
-  return {
-    divider,
-    svg: `<g>
-    <rect x="44" y="${baseY + 4}" width="54" height="54" rx="16" fill="url(#${gradId})"/>
-    <text x="71" y="${(baseY + 38.5).toFixed(1)}" text-anchor="middle" class="sans" font-size="20" font-weight="700" fill="#FFFFFF">${monogram(repo.name)}</text>
-    <text x="118" y="${baseY + 24}" class="sans" font-size="17" fill="#6E6E73"><tspan font-weight="500">${esc(repo.owner)}</tspan><tspan fill="#86868B"> / </tspan><tspan font-weight="600" fill="#1D1D1F">${esc(repo.name)}</tspan></text>
-    <path d="M8 1.2l1.94 3.93 4.34.63-3.14 3.06.74 4.32L8 11.1l-3.88 2.04.74-4.32L1.72 5.76l4.34-.63L8 1.2z" fill="#FF9F0A" transform="translate(${starX.toFixed(1)} ${baseY + 10}) scale(0.875)"/>
-    <text x="856" y="${baseY + 24}" text-anchor="end" class="sans" font-size="16" font-weight="600" fill="#1D1D1F">${numberText}</text>
-    <text x="118" y="${baseY + 48}" class="sans" font-size="13.5" fill="#6E6E73">${esc(description)}</text>
-${languageBlock}
-    <text x="${dateX.toFixed(1)}" y="${baseY + 72}" class="sans" font-size="12" fill="#86868B">${dateText}</text>
-    <rect x="118" y="${baseY + 86}" width="736" height="5" rx="2.5" fill="#E8E8ED"/>
-    <rect x="118" y="${baseY + 86}" width="${barWidth}" height="5" rx="2.5" fill="url(#${gradId})"/>
-  </g>`,
-  };
-});
-const starRowsSvg = starRows.map((row) => row.svg + row.divider).join("");
-const starCountLabel = totalStarred > MAX_STARRED ? `Latest ${starCount}` : `${starCount} ${starCount === 1 ? "repository" : "repositories"}`;
-const starDesc = starCount > 0 ? starred.map((repo) => `${repo.full} by ${repo.owner}, ${repo.stars} stars, starred ${formatDate(repo.starredAt)}`).join("; ") : "No starred repositories yet.";
-const starredSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${starW}" height="${starH}" viewBox="0 0 ${starW} ${starH}" role="img" aria-labelledby="starTitle starDesc" text-rendering="geometricPrecision">
-  <title id="starTitle">Recently starred repositories</title>
-  <desc id="starDesc">${esc(starDesc)}</desc>
+  const barWidth = Math.max(6, Math.round((repo.stars / maxStarCount) * 744));
+  const label = `${repo.owner} / ${repo.name}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${starW}" height="${starRowH}" viewBox="0 0 ${starW} ${starRowH}" role="img" aria-labelledby="srTitle${i} srDesc${i}" text-rendering="geometricPrecision">
+  <title id="srTitle${i}">${esc(label)}</title>
+  <desc id="srDesc${i}">${esc(description)} ${esc(language)}. ${repo.stars} stars. ${dateText}.</desc>
   <defs>
-    <linearGradient id="sbg" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="sbg${i}" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#FFFFFF"/>
       <stop offset="1" stop-color="#F5F5F7"/>
     </linearGradient>
-    <radialGradient id="sglow" cx="50%" cy="50%" r="50%">
+    <radialGradient id="sglow${i}" cx="50%" cy="50%" r="50%">
       <stop offset="0" stop-color="#DCE9FF" stop-opacity="0.7"/>
       <stop offset="1" stop-color="#DCE9FF" stop-opacity="0"/>
     </radialGradient>
-    <clipPath id="sclip"><rect x="6" y="6" width="888" height="${starH - 12}" rx="28"/></clipPath>
-    ${starGradientDefs.join("")}
+    <linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${fromColor}"/><stop offset="1" stop-color="${toColor}"/></linearGradient>
+    <clipPath id="sclip${i}"><rect x="6" y="6" width="888" height="${starRowH - 12}" rx="26"/></clipPath>
     <style>.sans { font-family: ${FONT_STACK}; }</style>
   </defs>
-  <g clip-path="url(#sclip)">
-    <rect x="6" y="6" width="888" height="${starH - 12}" fill="url(#sbg)"/>
-    <circle cx="820" cy="30" r="210" fill="url(#sglow)"/>
-    <text x="44" y="64" class="sans" font-size="30" font-weight="700" letter-spacing="-0.6" fill="#1D1D1F">Starred lately.</text>
-    <text x="856" y="64" text-anchor="end" class="sans" font-size="13" fill="#86868B">${starCountLabel}</text>
-    <text x="44" y="88" class="sans" font-size="14" fill="#6E6E73">A short list of repositories I recently starred.</text>
-${starRowsSvg}
-${starCount === 0 ? `<text x="44" y="140" class="sans" font-size="14" fill="#6E6E73">Nothing starred yet.</text>` : ""}
+  <g clip-path="url(#sclip${i})">
+    <rect x="6" y="6" width="888" height="${starRowH - 12}" fill="url(#sbg${i})"/>
+    <circle cx="820" cy="24" r="190" fill="url(#sglow${i})"/>
+    <rect x="44" y="18" width="52" height="52" rx="15" fill="url(#${gradId})"/>
+    <text x="70" y="52" text-anchor="middle" class="sans" font-size="19" font-weight="700" fill="#FFFFFF">${monogram(repo.name)}</text>
+    <text x="112" y="38" class="sans" font-size="17" fill="#6E6E73"><tspan font-weight="500">${esc(repo.owner)}</tspan><tspan fill="#86868B"> / </tspan><tspan font-weight="600" fill="#1D1D1F">${esc(repo.name)}</tspan></text>
+    <path d="M8 1.2l1.94 3.93 4.34.63-3.14 3.06.74 4.32L8 11.1l-3.88 2.04.74-4.32L1.72 5.76l4.34-.63L8 1.2z" fill="#FF9F0A" transform="translate(${starX.toFixed(1)} 24) scale(0.875)"/>
+    <text x="856" y="38" text-anchor="end" class="sans" font-size="16" font-weight="600" fill="#1D1D1F">${numberText}</text>
+    <text x="112" y="60" class="sans" font-size="13.5" fill="#6E6E73">${esc(description)}</text>
+    ${languageBlock}
+    <text x="${dateX.toFixed(1)}" y="78" class="sans" font-size="12" fill="#86868B">${dateText}</text>
+    <rect x="112" y="91" width="744" height="5" rx="2.5" fill="#E8E8ED"/>
+    <rect x="112" y="91" width="${barWidth}" height="5" rx="2.5" fill="url(#${gradId})"/>
   </g>
-  <rect x="6.5" y="6.5" width="887" height="${starH - 13}" rx="27.5" fill="none" stroke="#D2D2D7" stroke-opacity="0.65"/>
-</svg>
-`;
+  <rect x="6.5" y="6.5" width="887" height="${starRowH - 13}" rx="25.5" fill="none" stroke="#D2D2D7" stroke-opacity="0.65"/>
+</svg>`;
+});
 
 // ---------------------------------------------------------------------------
 // Dark theme variants
@@ -555,10 +570,61 @@ const assetsDir = resolve(ROOT, "assets");
 await mkdir(assetsDir, { recursive: true });
 await writeFile(resolve(assetsDir, "activity.svg"), activitySvg, "utf8");
 await writeFile(resolve(assetsDir, "languages.svg"), languagesSvg, "utf8");
-await writeFile(resolve(assetsDir, "starred.svg"), starredSvg, "utf8");
 await writeFile(resolve(assetsDir, "activity-dark.svg"), makeDark(activitySvg), "utf8");
 await writeFile(resolve(assetsDir, "languages-dark.svg"), makeDark(languagesSvg), "utf8");
-await writeFile(resolve(assetsDir, "starred-dark.svg"), makeDark(starredSvg), "utf8");
+await writeFile(resolve(assetsDir, "starred-header.svg"), starHeaderSvg, "utf8");
+await writeFile(resolve(assetsDir, "starred-header-dark.svg"), makeDark(starHeaderSvg), "utf8");
+const expectedStarredFiles = new Set(["starred-header.svg", "starred-header-dark.svg"]);
+for (let i = 0; i < starRowSvgs.length; i += 1) {
+  const n = i + 1;
+  const lightName = `starred-${n}.svg`;
+  const darkName = `starred-${n}-dark.svg`;
+  expectedStarredFiles.add(lightName);
+  expectedStarredFiles.add(darkName);
+  await writeFile(resolve(assetsDir, lightName), starRowSvgs[i], "utf8");
+  await writeFile(resolve(assetsDir, darkName), makeDark(starRowSvgs[i]), "utf8");
+}
+for (const file of await readdir(assetsDir)) {
+  if (/^starred(?:-\d+)?(?:-dark)?\.svg$/.test(file) && !expectedStarredFiles.has(file)) {
+    await rm(resolve(assetsDir, file), { force: true });
+    console.log(`Removed stale ${file}`);
+  }
+}
+// Keep the linked rows in README in sync with the newest starred repositories.
+const readmePath = resolve(ROOT, "README.md");
+let readmeSource = await readFile(readmePath, "utf8");
+const starStart = "<!-- STARRED:START -->";
+const starEnd = "<!-- STARRED:END -->";
+const startPos = readmeSource.indexOf(starStart);
+const endPos = readmeSource.indexOf(starEnd);
+if (startPos >= 0 && endPos > startPos) {
+  const section = [];
+  section.push('<p align="center">');
+  section.push('  <picture>');
+  section.push('    <source media="(prefers-color-scheme: dark)" srcset="./assets/starred-header-dark.svg" />');
+  section.push('    <img src="./assets/starred-header.svg" alt="Starred lately — repositories I recently starred" width="100%" />');
+  section.push("  </picture>");
+  section.push("</p>");
+  starred.forEach((repo, i) => {
+    const n = i + 1;
+    section.push("");
+    section.push('<p align="center">');
+    section.push(`  <a href="https://github.com/${repo.full}">`);
+    section.push("    <picture>");
+    section.push(`      <source media="(prefers-color-scheme: dark)" srcset="./assets/starred-${n}-dark.svg" />`);
+    section.push(`      <img src="./assets/starred-${n}.svg" alt="${esc(repo.owner)} / ${esc(repo.name)} — ${repo.stars} stars" width="100%" />`);
+    section.push("    </picture>");
+    section.push("  </a>");
+    section.push("</p>");
+  });
+  const nextReadme = readmeSource.slice(0, startPos + starStart.length) + "\n" + section.join("\n") + "\n" + readmeSource.slice(endPos);
+  if (nextReadme !== readmeSource) {
+    await writeFile(readmePath, nextReadme, "utf8");
+    console.log("Updated README starred section.");
+  }
+} else {
+  console.warn("README starred markers not found; README not updated.");
+}
 console.log("Wrote light and dark variants for activity, languages and starred cards.");
 console.log(`  contributions: ${totalContributions} since ${sinceLabel}; active days ${activeDays}; longest streak ${longestStreak}; peak day ${peakDay}; current streak ${currentStreak}`);
 console.log(`  languages: ${visibleLangs.map((lang) => `${lang.name} ${lang.display.toFixed(1)}%`).join(", ")}`);
