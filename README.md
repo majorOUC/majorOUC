@@ -1,11 +1,10 @@
-<div align="center">
-  <a href="https://github.com/majorOUC">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg" />
-      <img src="./assets/banner.svg" alt="majorOUC — Backend developer. Indie AI toolmaker. Backend for a living. AI tools for the fun of it." width="100%" />
-    </picture>
-  </a>
-</div>
+## Hi there 👋
+
+- 🔭 Backend developer by trade — Java, Rust and TypeScript are my daily tools
+- 🧰 Building **LinuxSSH**, a macOS-style SSH client for Windows (Tauri 2 + Rust + React)
+- 🧪 Indie AI toolmaker — turning small ideas into tools I actually use
+- 📍 Also building **[Coffee Atlas](https://coffee-atlas-31p.pages.dev/)**
+- ☕ Powered by coffee
 
 <!-- NOW:START -->
 <div align="center">
@@ -21,17 +20,6 @@
   <img src="https://img.shields.io/github/followers/majorOUC?label=Followers&style=flat&labelColor=1d1d1f&color=0071e3&logo=github&logoColor=white" alt="followers" />
 </div>
 
-## Latest
-
-<!-- LATEST:START -->
-<div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/latest-dark.svg" />
-    <img src="./assets/latest.svg" alt="Latest releases: LinuxSSH v0.4.6 (Recursive folder uploads); LinuxSSH v0.4.5 (Update and install folders); LinuxSSH v0.4.4 (macOS on Apple silicon and Intel). On the workbench: LinuxSSH (TypeScript), pushed Dec 15, 2026; MyCoffeeBean (TypeScript), pushed Sep 30, 2026; hmdp (Java), pushed May 2, 2026." width="100%" />
-  </picture>
-</div>
-<p align="center"><sub><a href="https://github.com/majorOUC/LinuxSSH/releases/tag/v0.4.6">LinuxSSH v0.4.6</a> &nbsp;·&nbsp; <a href="https://github.com/majorOUC?tab=repositories">All repositories</a></sub></p>
-<!-- LATEST:END -->
 
 ## Tech stack
 
@@ -44,33 +32,22 @@
 
 <p align="center"><sub>Java, TypeScript, Rust, React, Tauri, Cloudflare, Hono, Redis</sub></p>
 
+## Latest
+
+<!-- LATEST:START -->
+**Recent releases**
+- [LinuxSSH v0.4.6](https://github.com/majorOUC/LinuxSSH/releases/tag/v0.4.6) — Recursive folder uploads · Dec 15, 2026
+- [LinuxSSH v0.4.5](https://github.com/majorOUC/LinuxSSH/releases/tag/v0.4.5) — Update and install folders · Dec 14, 2026
+- [LinuxSSH v0.4.4](https://github.com/majorOUC/LinuxSSH/releases/tag/v0.4.4) — macOS on Apple silicon and Intel · Dec 14, 2026
+
+**On the workbench:** [LinuxSSH](https://github.com/majorOUC/LinuxSSH) · [MyCoffeeBean](https://github.com/majorOUC/MyCoffeeBean) · [hmdp](https://github.com/majorOUC/hmdp)
+<!-- LATEST:END -->
+
 ## Recently starred
 
 <!-- STARRED:START -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/starred-header-dark.svg" />
-    <img src="./assets/starred-header.svg" alt="Starred lately — repositories I recently starred" width="100%" />
-  </picture>
-</p>
-
-<p align="center">
-  <a href="https://github.com/WonderLantern/wonder-lantern-z30">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/starred-1-dark.svg" />
-      <img src="./assets/starred-1.svg" alt="WonderLantern / wonder-lantern-z30 — 850 stars" width="100%" />
-    </picture>
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/bcefghj/ai-agent-interview-guide">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./assets/starred-2-dark.svg" />
-      <img src="./assets/starred-2.svg" alt="bcefghj / ai-agent-interview-guide — 4272 stars" width="100%" />
-    </picture>
-  </a>
-</p>
+- **[WonderLantern/wonder-lantern-z30](https://github.com/WonderLantern/wonder-lantern-z30)** — Python · 853 stars — Source-based Nikon Z30 C 1.20 firmware extensions and patch tools
+- **[bcefghj/ai-agent-interview-guide](https://github.com/bcefghj/ai-agent-interview-guide)** — Python · 4,272 stars — A field guide to AI Agent interviews — 200+ questions, project walkthroughs and résumé templates.
 <!-- STARRED:END -->
 
 ## GitHub in numbers
@@ -95,10 +72,7 @@
   <a href="https://coffee-atlas-31p.pages.dev/">Coffee Atlas</a>
 </p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/footer-dark.svg" />
-  <img src="./assets/footer.svg" alt="A pixel-art night workbench: a monitor with animated equalizer bars and a steaming coffee mug, with the words Keep building. Keep brewing." width="100%" />
-</picture>
+<p align="center"><sub>Keep building. Keep brewing. ☕</sub></p>
 
 <p align="center">
   <a href="https://github.com/majorOUC"><img src="./assets/retro-badge.svg" alt="Best viewed with coffee" height="31" /></a>

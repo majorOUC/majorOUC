@@ -508,91 +508,33 @@ ${languageLegend}
 `;
 
 // ---------------------------------------------------------------------------
-// assets/starred-header.svg + assets/starred-1..N.svg
+// Markdown lists for Recently starred and Latest (plain README, no cards)
 // ---------------------------------------------------------------------------
-const starW = 900;
-const starCount = starred.length;
-const starHeaderH = starCount === 0 ? 132 : 104;
-const starRowH = 112;
-const maxStarCount = Math.max(1, ...starred.map((repo) => repo.stars));
-const starCountLabel = totalStarred > MAX_STARRED ? `Latest ${starCount}` : `${starCount} ${starCount === 1 ? "repository" : "repositories"}`;
-const starDesc = starCount > 0 ? starred.map((repo) => `${repo.full} by ${repo.owner}, ${repo.stars} stars, starred ${formatDate(repo.starredAt)}`).join("; ") : "No starred repositories yet.";
+const mdEscape = (value) => String(value).replace(/([\[\]])/g, "\\$1");
+const mdText = (value) => mdEscape(esc(String(value)));
 
-const starHeaderSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${starW}" height="${starHeaderH}" viewBox="0 0 ${starW} ${starHeaderH}" role="img" aria-labelledby="starHeaderTitle starHeaderDesc" text-rendering="geometricPrecision">
-  <title id="starHeaderTitle">Starred lately</title>
-  <desc id="starHeaderDesc">${esc(starDesc)}</desc>
-  <defs>
-    <linearGradient id="shbg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#F5F5F7"/>
-    </linearGradient>
-    <radialGradient id="shglow" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#DCE9FF" stop-opacity="0.7"/>
-      <stop offset="1" stop-color="#DCE9FF" stop-opacity="0"/>
-    </radialGradient>
-    <clipPath id="shclip"><rect x="6" y="6" width="888" height="${starHeaderH - 12}" rx="26"/></clipPath>
-    <style>.sans { font-family: ${FONT_STACK}; }</style>
-  </defs>
-  <g clip-path="url(#shclip)">
-    <rect x="6" y="6" width="888" height="${starHeaderH - 12}" fill="url(#shbg)"/>
-    <circle cx="820" cy="26" r="200" fill="url(#shglow)"/>
-    <text x="44" y="58" class="sans" font-size="30" font-weight="700" letter-spacing="-0.6" fill="#1D1D1F">Starred lately.</text>
-    <text x="856" y="58" text-anchor="end" class="sans" font-size="13" fill="#86868B">${starCountLabel}</text>
-    <text x="44" y="82" class="sans" font-size="14" fill="#6E6E73">A short list of repositories I recently starred.</text>
-    ${starCount === 0 ? `<text x="44" y="114" class="sans" font-size="14" fill="#6E6E73">Nothing starred yet.</text>` : ""}
-  </g>
-  <rect x="6.5" y="6.5" width="887" height="${starHeaderH - 13}" rx="25.5" fill="none" stroke="#D2D2D7" stroke-opacity="0.65"/>
-</svg>`;
+const starredMarkdown = starred.length === 0
+  ? "Nothing starred yet."
+  : starred.map((repo) => {
+      const meta = [repo.language, `${fmt(repo.stars)} stars`].filter(Boolean).join(" · ");
+      const description = repo.description ? ` — ${mdText(repo.description)}` : "";
+      return `- **[${mdText(`${repo.owner}/${repo.name}`)}](https://github.com/${repo.full})** — ${meta}${description}`;
+    }).join("\n");
 
-const starRowSvgs = starred.map((repo, i) => {
-  const [fromColor, toColor] = ICON_GRADIENTS[i % ICON_GRADIENTS.length];
-  const gradId = `sg${i}`;
-  const description = truncate(repo.description || "No description provided.", 744, 13.5);
-  const language = repo.language;
-  const languageColor = LANG_COLORS[language] || "#8E8E93";
-  const languageBlock = language
-    ? `<circle cx="117" cy="73.5" r="4" fill="${languageColor}"/><text x="127" y="78" class="sans" font-size="12" fill="#6E6E73">${esc(language)}</text>`
-    : "";
-  const dateX = language ? 127 + approxWidth(language, 12) + 16 : 112;
-  const dateText = `Starred ${formatDate(repo.starredAt)}`;
-  const numberText = fmt(repo.stars);
-  const numberWidth = approxWidth(numberText, 16);
-  const starX = 856 - numberWidth - 20;
-  const barWidth = Math.max(6, Math.round((repo.stars / maxStarCount) * 744));
-  const label = `${repo.owner} / ${repo.name}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${starW}" height="${starRowH}" viewBox="0 0 ${starW} ${starRowH}" role="img" aria-labelledby="srTitle${i} srDesc${i}" text-rendering="geometricPrecision">
-  <title id="srTitle${i}">${esc(label)}</title>
-  <desc id="srDesc${i}">${esc(description)} ${esc(language)}. ${repo.stars} stars. ${dateText}.</desc>
-  <defs>
-    <linearGradient id="sbg${i}" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#F5F5F7"/>
-    </linearGradient>
-    <radialGradient id="sglow${i}" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#DCE9FF" stop-opacity="0.7"/>
-      <stop offset="1" stop-color="#DCE9FF" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${fromColor}"/><stop offset="1" stop-color="${toColor}"/></linearGradient>
-    <clipPath id="sclip${i}"><rect x="6" y="6" width="888" height="${starRowH - 12}" rx="26"/></clipPath>
-    <style>.sans { font-family: ${FONT_STACK}; }</style>
-  </defs>
-  <g clip-path="url(#sclip${i})">
-    <rect x="6" y="6" width="888" height="${starRowH - 12}" fill="url(#sbg${i})"/>
-    <circle cx="820" cy="24" r="190" fill="url(#sglow${i})"/>
-    <rect x="44" y="18" width="52" height="52" rx="15" fill="url(#${gradId})"/>
-    <text x="70" y="52" text-anchor="middle" class="sans" font-size="19" font-weight="700" fill="#FFFFFF">${monogram(repo.name)}</text>
-    <text x="112" y="38" class="sans" font-size="17" fill="#6E6E73"><tspan font-weight="500">${esc(repo.owner)}</tspan><tspan fill="#86868B"> / </tspan><tspan font-weight="600" fill="#1D1D1F">${esc(repo.name)}</tspan></text>
-    <path d="M8 1.2l1.94 3.93 4.34.63-3.14 3.06.74 4.32L8 11.1l-3.88 2.04.74-4.32L1.72 5.76l4.34-.63L8 1.2z" fill="#FF9F0A" transform="translate(${starX.toFixed(1)} 24) scale(0.875)"/>
-    <text x="856" y="38" text-anchor="end" class="sans" font-size="16" font-weight="600" fill="#1D1D1F">${numberText}</text>
-    <text x="112" y="60" class="sans" font-size="13.5" fill="#6E6E73">${esc(description)}</text>
-    ${languageBlock}
-    <text x="${dateX.toFixed(1)}" y="78" class="sans" font-size="12" fill="#86868B">${dateText}</text>
-    <rect x="112" y="91" width="744" height="5" rx="2.5" fill="#E8E8ED"/>
-    <rect x="112" y="91" width="${barWidth}" height="5" rx="2.5" fill="url(#${gradId})"/>
-  </g>
-  <rect x="6.5" y="6.5" width="887" height="${starRowH - 13}" rx="25.5" fill="none" stroke="#D2D2D7" stroke-opacity="0.65"/>
-</svg>`;
-});
+const latestMarkdown = [];
+if (releases.length === 0) {
+  latestMarkdown.push("No releases yet.");
+} else {
+  latestMarkdown.push("**Recent releases**");
+  for (const release of releases) {
+    const title = release.title ? ` — ${mdText(release.title)}` : "";
+    latestMarkdown.push(`- [${mdText(`${release.repo} ${release.tag}`)}](${release.url})${title} · ${formatDate(release.publishedAt)}`);
+  }
+}
+if (workbench.length) {
+  latestMarkdown.push("");
+  latestMarkdown.push(`**On the workbench:** ${workbench.map((repo) => `[${mdText(repo.name)}](${repo.url})`).join(" · ")}`);
+}
 
 // ---------------------------------------------------------------------------
 // assets/now.svg  (data-driven "now" line: coffee cup + cycling facts, no pill)
@@ -661,71 +603,6 @@ const nowSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${nowW}" height="
 </svg>`;
 
 // ---------------------------------------------------------------------------
-// assets/latest.svg  (recent releases + workbench)
-// ---------------------------------------------------------------------------
-const latestW = 900;
-const latestH = 300;
-const releaseEmpty = releases.length === 0;
-const releaseRows = [];
-for (let i = 0; i < 3; i += 1) {
-  const release = releases[i];
-  if (!release) continue;
-  const y = 146 + i * 52;
-  const repoW = approxWidth(release.repo, 14.5);
-  const dateText = formatDate(release.publishedAt);
-  const title = truncate(release.title || "Release published", 382, 13);
-  const tagX = 46 + repoW + 8;
-  releaseRows.push(`<text x="46" y="${y}" class="sans" font-size="14.5" font-weight="600" fill="#1D1D1F">${esc(release.repo)}</text><text x="${tagX.toFixed(1)}" y="${y}" class="sans" font-size="13.5" font-weight="600" fill="#0A84FF">${esc(release.tag)}</text><text x="432" y="${y}" text-anchor="end" class="sans" font-size="11.5" fill="#86868B">${esc(dateText)}</text><text x="46" y="${y + 19}" class="sans" font-size="13" fill="#6E6E73">${esc(title)}</text>`);
-}
-const workbenchRows = [];
-for (let i = 0; i < 3; i += 1) {
-  const repo = workbench[i];
-  if (!repo) continue;
-  const y = 146 + i * 52;
-  const nameW = approxWidth(repo.name, 14.5);
-  const langColor = LANG_COLORS[repo.language] || "#8E8E93";
-  const langX = 478 + nameW + 12;
-  const langBlock = repo.language
-    ? `<circle cx="${(langX + 3.5).toFixed(1)}" cy="${(y - 4.5).toFixed(1)}" r="3.5" fill="${langColor}"/><text x="${(langX + 11).toFixed(1)}" y="${y}" class="sans" font-size="11.5" fill="#6E6E73">${esc(repo.language)}</text>`
-    : "";
-  const desc = truncate(repo.description || "No description yet.", 376, 12.5);
-  workbenchRows.push(`<text x="478" y="${y}" class="sans" font-size="14.5" font-weight="600" fill="#1D1D1F">${esc(repo.name)}</text>${langBlock}<text x="854" y="${y}" text-anchor="end" class="sans" font-size="11.5" fill="#86868B">${esc(formatDate(repo.pushedAt))}</text><text x="478" y="${y + 19}" class="sans" font-size="12.5" fill="#6E6E73">${esc(desc)}</text>`);
-}
-const latestDesc = [
-  releases.length ? `Latest releases: ${releases.map((r) => `${r.repo} ${r.tag}${r.title ? ` (${r.title})` : ""}`).join("; ")}.` : "No releases yet.",
-  workbench.length ? `On the workbench: ${workbench.map((w) => `${w.name}${w.language ? ` (${w.language})` : ""}, pushed ${formatDate(w.pushedAt)}`).join("; ")}.` : "No repositories yet.",
-].join(" ");
-const latestSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${latestW}" height="${latestH}" viewBox="0 0 ${latestW} ${latestH}" role="img" aria-labelledby="latestTitle latestDesc" text-rendering="geometricPrecision">
-  <title id="latestTitle">Latest</title>
-  <desc id="latestDesc">${esc(latestDesc)}</desc>
-  <defs>
-    <linearGradient id="ltbg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#F5F5F7"/>
-    </linearGradient>
-    <radialGradient id="ltglow" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#DCE9FF" stop-opacity="0.7"/>
-      <stop offset="1" stop-color="#DCE9FF" stop-opacity="0"/>
-    </radialGradient>
-    <clipPath id="ltclip"><rect x="6" y="6" width="888" height="${latestH - 12}" rx="28"/></clipPath>
-    <style>.sans { font-family: ${FONT_STACK}; }</style>
-  </defs>
-  <g clip-path="url(#ltclip)">
-    <rect x="6" y="6" width="888" height="${latestH - 12}" fill="url(#ltbg)"/>
-    <circle cx="820" cy="26" r="200" fill="url(#ltglow)"/>
-    <text x="46" y="60" class="sans" font-size="30" font-weight="700" letter-spacing="-0.6" fill="#1D1D1F">Latest.</text>
-    <text x="854" y="60" text-anchor="end" class="sans" font-size="13" fill="#86868B">Updated daily from GitHub</text>
-    <text x="46" y="86" class="sans" font-size="14" fill="#6E6E73">Fresh from the workbench — releases and code in motion.</text>
-    <line x1="450" y1="104" x2="450" y2="266" stroke="#E5E5EA"/>
-    <text x="46" y="116" class="sans" font-size="11" font-weight="600" letter-spacing="1.2" fill="#86868B">RECENT RELEASES</text>
-    <text x="478" y="116" class="sans" font-size="11" font-weight="600" letter-spacing="1.2" fill="#86868B">ON THE WORKBENCH</text>
-    ${releaseEmpty ? `<text x="46" y="150" class="sans" font-size="13" fill="#86868B">No releases yet.</text>` : releaseRows.join("\n    ")}
-    ${workbench.length === 0 ? `<text x="478" y="150" class="sans" font-size="13" fill="#86868B">No repositories yet.</text>` : workbenchRows.join("\n    ")}
-  </g>
-  <rect x="6.5" y="6.5" width="887" height="${latestH - 13}" rx="27.5" fill="none" stroke="#D2D2D7" stroke-opacity="0.65"/>
-</svg>`;
-
-// ---------------------------------------------------------------------------
 // Dark theme variants
 // ---------------------------------------------------------------------------
 // Light templates are the single source of truth. Dark variants are derived with
@@ -774,60 +651,17 @@ await writeFile(resolve(assetsDir, "activity-dark.svg"), makeDark(activitySvg), 
 await writeFile(resolve(assetsDir, "languages-dark.svg"), makeDark(languagesSvg), "utf8");
 await writeFile(resolve(assetsDir, "now.svg"), nowSvg, "utf8");
 await writeFile(resolve(assetsDir, "now-dark.svg"), makeDark(nowSvg), "utf8");
-await writeFile(resolve(assetsDir, "latest.svg"), latestSvg, "utf8");
-await writeFile(resolve(assetsDir, "latest-dark.svg"), makeDark(latestSvg), "utf8");
-await writeFile(resolve(assetsDir, "starred-header.svg"), starHeaderSvg, "utf8");
-await writeFile(resolve(assetsDir, "starred-header-dark.svg"), makeDark(starHeaderSvg), "utf8");
-const expectedStarredFiles = new Set(["starred-header.svg", "starred-header-dark.svg"]);
-for (let i = 0; i < starRowSvgs.length; i += 1) {
-  const n = i + 1;
-  const lightName = `starred-${n}.svg`;
-  const darkName = `starred-${n}-dark.svg`;
-  expectedStarredFiles.add(lightName);
-  expectedStarredFiles.add(darkName);
-  await writeFile(resolve(assetsDir, lightName), starRowSvgs[i], "utf8");
-  await writeFile(resolve(assetsDir, darkName), makeDark(starRowSvgs[i]), "utf8");
-}
 for (const file of await readdir(assetsDir)) {
-  if (/^starred(?:-\d+)?(?:-dark)?\.svg$/.test(file) && !expectedStarredFiles.has(file)) {
+  if (/^(?:starred(?:-\d+|-header)?|latest)(?:-dark)?\.svg$/.test(file)) {
     await rm(resolve(assetsDir, file), { force: true });
     console.log(`Removed stale ${file}`);
   }
 }
-// Keep the linked rows in README in sync with the newest starred repositories.
+
+// Keep the README sections in sync with live GitHub data.
 const readmePath = resolve(ROOT, "README.md");
 let readmeSource = await readFile(readmePath, "utf8");
 const originalReadme = readmeSource;
-const starStart = "<!-- STARRED:START -->";
-const starEnd = "<!-- STARRED:END -->";
-const startPos = readmeSource.indexOf(starStart);
-const endPos = readmeSource.indexOf(starEnd);
-if (startPos >= 0 && endPos > startPos) {
-  const section = [];
-  section.push('<p align="center">');
-  section.push('  <picture>');
-  section.push('    <source media="(prefers-color-scheme: dark)" srcset="./assets/starred-header-dark.svg" />');
-  section.push('    <img src="./assets/starred-header.svg" alt="Starred lately — repositories I recently starred" width="100%" />');
-  section.push("  </picture>");
-  section.push("</p>");
-  starred.forEach((repo, i) => {
-    const n = i + 1;
-    section.push("");
-    section.push('<p align="center">');
-    section.push(`  <a href="https://github.com/${repo.full}">`);
-    section.push("    <picture>");
-    section.push(`      <source media="(prefers-color-scheme: dark)" srcset="./assets/starred-${n}-dark.svg" />`);
-    section.push(`      <img src="./assets/starred-${n}.svg" alt="${esc(repo.owner)} / ${esc(repo.name)} — ${repo.stars} stars" width="100%" />`);
-    section.push("    </picture>");
-    section.push("  </a>");
-    section.push("</p>");
-  });
-  readmeSource = readmeSource.slice(0, startPos + starStart.length) + "\n" + section.join("\n") + "\n" + readmeSource.slice(endPos);
-} else {
-  console.warn("README starred markers not found; README not updated.");
-}
-
-// Keep the Now pill alt text and the Latest card + links in sync with the data.
 function syncReadmeSection(source, startMarker, endMarker, inner, label) {
   const a = source.indexOf(startMarker);
   const b = source.indexOf(endMarker);
@@ -846,24 +680,13 @@ const nowBlock = [
   '</div>',
 ].join("\n");
 readmeSource = syncReadmeSection(readmeSource, "<!-- NOW:START -->", "<!-- NOW:END -->", nowBlock, "NOW");
-const latestLink = latestRelease
-  ? `<a href="${latestRelease.url}">${esc(latestRelease.repo)} ${esc(latestRelease.tag)}</a> &nbsp;·&nbsp; `
-  : "";
-const latestBlock = [
-  '<div align="center">',
-  '  <picture>',
-  '    <source media="(prefers-color-scheme: dark)" srcset="./assets/latest-dark.svg" />',
-  `    <img src="./assets/latest.svg" alt="${esc(latestDesc)}" width="100%" />`,
-  '  </picture>',
-  '</div>',
-  `<p align="center"><sub>${latestLink}<a href="https://github.com/${USERNAME}?tab=repositories">All repositories</a></sub></p>`,
-].join("\n");
-readmeSource = syncReadmeSection(readmeSource, "<!-- LATEST:START -->", "<!-- LATEST:END -->", latestBlock, "LATEST");
+readmeSource = syncReadmeSection(readmeSource, "<!-- LATEST:START -->", "<!-- LATEST:END -->", latestMarkdown.join("\n"), "LATEST");
+readmeSource = syncReadmeSection(readmeSource, "<!-- STARRED:START -->", "<!-- STARRED:END -->", starredMarkdown, "STARRED");
 if (readmeSource !== originalReadme) {
   await writeFile(readmePath, readmeSource, "utf8");
   console.log("Updated README now/latest/starred sections.");
 }
-console.log("Wrote light and dark variants for activity, languages, now, latest and starred cards.");
+console.log("Wrote light and dark variants for activity, languages and the now line.");
 console.log(`  contributions: ${totalContributions} since ${sinceLabel}; active days ${activeDays}; longest streak ${longestStreak}; peak day ${peakDay}; current streak ${currentStreak}`);
 console.log(`  languages: ${visibleLangs.map((lang) => `${lang.name} ${lang.display.toFixed(1)}%`).join(", ")}`);
 console.log(`  starred: ${starred.map((repo) => `${repo.full} (${repo.stars} stars, ${repo.starredAt.slice(0, 10)})`).join("; ")}`);
