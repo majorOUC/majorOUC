@@ -54,8 +54,8 @@
 ## Recently starred
 
 <!-- STARRED:START -->
-- **[WonderLantern/wonder-lantern-z30](https://github.com/WonderLantern/wonder-lantern-z30)** — Python · 854 stars — Source-based Nikon Z30 C 1.20 firmware extensions and patch tools
-- **[bcefghj/ai-agent-interview-guide](https://github.com/bcefghj/ai-agent-interview-guide)** — Python · 4,272 stars — A field guide to AI Agent interviews — 200+ questions, project walkthroughs and résumé templates.
+- **[WonderLantern/wonder-lantern-z30](https://github.com/WonderLantern/wonder-lantern-z30)** — Python · 857 stars — Source-based Nikon Z30 C 1.20 firmware extensions and patch tools
+- **[bcefghj/ai-agent-interview-guide](https://github.com/bcefghj/ai-agent-interview-guide)** — Python · 4,271 stars — A field guide to AI Agent interviews — 200+ questions, project walkthroughs and résumé templates.
 <!-- STARRED:END -->
 
 ## GitHub in numbers
