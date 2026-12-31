@@ -2,14 +2,8 @@
   <a href="https://github.com/majorOUC">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg" />
-      <img src="./assets/banner.svg" alt="majorOUC — Backend developer. Indie AI toolmaker." width="100%" />
+      <img src="./assets/banner.svg" alt="majorOUC — Backend developer. Indie AI toolmaker. Backend for a living. AI tools for the fun of it." width="100%" />
     </picture>
-  </a>
-</div>
-
-<div align="center">
-  <a href="https://git.io/typing-svg">
-    <img src="https://readme-typing-svg.demolab.com?font=Inter&weight=600&size=24&duration=3200&pause=1000&color=0A84FF&center=true&vCenter=true&width=620&lines=Hi%2C+I%27m+majorOUC;Backend+developer;Indie+AI+toolmaker;I+build+tools+I+actually+use" alt="Typing SVG" />
   </a>
 </div>
 
