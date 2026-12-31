@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 /**
- * Generate the three self-hosted cards used by the majorOUC profile README:
+ * Generate the self-hosted cards used by the majorOUC profile README:
  *   - assets/activity.svg     contribution momentum (area chart + metrics)
  *   - assets/languages.svg    language mix (segmented bar + legend)
  *   - assets/starred-header.svg + starred-1..N.svg  recently starred repositories, one clickable row each
+ *   - assets/latest.svg       recent releases + recently pushed repositories
+ *   - assets/now.svg          live "now" pill driven by the latest release, repo and star
  *
  * Usage: GITHUB_TOKEN=... node scripts/generate_stats.mjs
  * The token needs read access to public data (repo scope is plenty).
@@ -74,6 +76,22 @@ const ICON_GRADIENTS = [
 const DESC_OVERRIDES = {
   "bcefghj/ai-agent-interview-guide": "A field guide to AI Agent interviews — 200+ questions, project walkthroughs and résumé templates.",
 };
+// English titles for release names that are authored in Chinese. New releases without an
+// override fall back to the raw name when it is already English, otherwise just repo + tag.
+const WORKBENCH_DESC_OVERRIDES = {
+  LinuxSSH: "SSH client for Windows — terminal, SFTP, live monitoring.",
+};
+const RELEASE_TITLES = {
+  "LinuxSSH@v0.4.6": "Recursive folder uploads",
+  "LinuxSSH@v0.4.5": "Update and install folders",
+  "LinuxSSH@v0.4.4": "macOS on Apple silicon and Intel",
+  "LinuxSSH@v0.4.3": "Resizable file tree and in-app updates",
+  "LinuxSSH@v0.4.2": "Directory tree sidebar",
+  "LinuxSSH@v0.4.1": "Richer monitoring sidebar",
+  "LinuxSSH@v0.4.0": "Settings, dark theme, ring monitors",
+  "LinuxSSH@v0.3.2": "Terminal sessions and transfer history",
+};
+const CJK_RE = /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/;
 const FONT_STACK = `-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif`;
 
 const esc = (value) =>
@@ -271,6 +289,55 @@ const starred = [...starredAll]
     };
   });
 const totalStarred = starredAll.length;
+
+// Recent releases across own public repositories (latest three, newest first).
+const releaseLists = await Promise.all(
+  own.map(async (repo) => {
+    try {
+      const list = await api(`https://api.github.com/repos/${USERNAME}/${repo.name}/releases?per_page=5`);
+      return list
+        .filter((release) => !release.draft && !release.prerelease && release.published_at)
+        .map((release) => {
+          const tag = release.tag_name || "";
+          const rawName = release.name || "";
+          const stripped = rawName.replace(tag, "").replace(/^[\s—–\-·:]+/, "").trim();
+          const title = RELEASE_TITLES[`${repo.name}@${tag}`] || (stripped && !CJK_RE.test(stripped) ? stripped : "");
+          return { repo: repo.name, tag, title, publishedAt: release.published_at, url: release.html_url };
+        });
+    } catch (err) {
+      console.warn(`Skipping releases for ${repo.name}: ${err.message}`);
+      return [];
+    }
+  }),
+);
+const releases = releaseLists
+  .flat()
+  .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+  .slice(0, 3);
+
+// Repositories currently on the workbench (own, non-fork, newest push first).
+const workbench = own
+  .slice()
+  .sort((a, b) => new Date(b.pushed_at).getTime() - new Date(a.pushed_at).getTime())
+  .slice(0, 3)
+  .map((repo) => ({
+    name: repo.name,
+    description: WORKBENCH_DESC_OVERRIDES[repo.name] || repo.description || "",
+    language: repo.language || "",
+    stars: repo.stargazers_count || 0,
+    pushedAt: repo.pushed_at,
+    url: repo.html_url,
+  }));
+
+// Facts for the Now pill: fixed personality line first, then live GitHub facts.
+const latestRelease = releases[0] || null;
+const latestProject = workbench[0] || null;
+const latestStar = starred[0] || null;
+const nowLines = ["brewing coffee"];
+if (latestProject) nowLines.push(`building ${latestProject.name}`);
+if (latestRelease) nowLines.push(`shipping ${latestRelease.repo} ${latestRelease.tag}`);
+if (latestStar) nowLines.push(`just starred ${latestStar.name}`);
+if (nowLines.length === 1) nowLines.push("shipping code", "tinkering with AI tools");
 
 // ---------------------------------------------------------------------------
 // assets/activity.svg
@@ -528,6 +595,151 @@ const starRowSvgs = starred.map((repo, i) => {
 });
 
 // ---------------------------------------------------------------------------
+// assets/now.svg  (data-driven "now" pill)
+// ---------------------------------------------------------------------------
+const nowW = 900;
+const nowH = 76;
+const nowLinesShown = nowLines.map((line) => truncate(line, 400, 16));
+const nowCount = nowLinesShown.length;
+const nowStep = 34;
+const nowSeg = 1 / nowCount;
+const nowValues = [];
+const nowKeyTimes = [];
+for (let k = 0; k < nowCount; k += 1) {
+  nowValues.push(`0 ${-nowStep * k}`, `0 ${-nowStep * k}`);
+  nowKeyTimes.push((k * nowSeg).toFixed(3), (k * nowSeg + nowSeg * 0.85).toFixed(3));
+}
+nowValues.push(`0 ${-nowStep * nowCount}`, "0 0");
+nowKeyTimes.push((nowCount * nowSeg * 0.97).toFixed(3), "1");
+const nowTextEls = [...nowLinesShown, nowLinesShown[0]]
+  .map((line, i) => `<text x="248" y="${46 + i * nowStep}" class="sans line" fill="#1D1D1F">${esc(line)}</text>`)
+  .join("\n      ");
+const nowEqBars = [
+  { x: 672, heights: "6;14;8;16;6", dur: "1.2s" },
+  { x: 679, heights: "15;6;13;5;15", dur: "1.5s" },
+  { x: 686, heights: "9;16;6;12;9", dur: "1.05s" },
+  { x: 693, heights: "12;5;15;7;12", dur: "1.35s" },
+]
+  .map((bar) => {
+    const hs = bar.heights.split(";").map(Number);
+    const ys = hs.map((h) => 49 - h).join(";");
+    return `<rect x="${bar.x}" y="34" width="3.5" height="8" rx="1.75" fill="#0A84FF"><animate attributeName="height" values="${bar.heights}" dur="${bar.dur}" repeatCount="indefinite"/><animate attributeName="y" values="${ys}" dur="${bar.dur}" repeatCount="indefinite"/></rect>`;
+  })
+  .join("\n  ");
+const nowSteamEls = [
+  { x: 213, y: 31, delay: "0s", dur: "2.8s" },
+  { x: 220, y: 29, delay: "0.6s", dur: "3.1s" },
+  { x: 227, y: 31, delay: "1.1s", dur: "2.6s" },
+]
+  .map((st) => `<rect x="${st.x}" y="${st.y}" width="2.5" height="4" fill="#FFFFFF" opacity="0.75"><animate attributeName="opacity" values="0.75;0.45;0" dur="${st.dur}" begin="${st.delay}" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -7" dur="${st.dur}" begin="${st.delay}" repeatCount="indefinite"/></rect>`)
+  .join("\n    ");
+const nowSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${nowW}" height="${nowH}" viewBox="0 0 ${nowW} ${nowH}" role="img" aria-labelledby="nowTitle nowDesc" text-rendering="geometricPrecision">
+  <title id="nowTitle">Now</title>
+  <desc id="nowDesc">${esc(nowLinesShown.join("; "))}.</desc>
+  <defs>
+    <linearGradient id="nowIcon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A84FF"/>
+      <stop offset="0.55" stop-color="#5E5CE6"/>
+      <stop offset="1" stop-color="#BF5AF2"/>
+    </linearGradient>
+    <linearGradient id="nowBg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F5F5F7"/>
+    </linearGradient>
+    <clipPath id="nowWindow"><rect x="248" y="29" width="404" height="26"/></clipPath>
+    <clipPath id="nowTile"><rect x="206" y="23" width="30" height="30" rx="9"/></clipPath>
+    <style>
+      .sans { font-family: ${FONT_STACK}; }
+      .line { font-size: 16px; font-weight: 500; }
+    </style>
+  </defs>
+
+  <rect x="190" y="14" width="520" height="48" rx="24" fill="url(#nowBg)" stroke="#D2D2D7" stroke-opacity="0.65"/>
+  <g clip-path="url(#nowTile)">
+    <rect x="206" y="23" width="30" height="30" fill="url(#nowIcon)"/>
+    <rect x="212" y="35" width="14" height="4" fill="#5B3A22"/>
+    <rect x="212" y="39" width="14" height="8" fill="#FFFFFF"/>
+    <rect x="226" y="38" width="4" height="2" fill="#FFFFFF"/>
+    <rect x="230" y="38" width="2" height="7" fill="#FFFFFF"/>
+    <rect x="226" y="44" width="4" height="2" fill="#FFFFFF"/>
+    ${nowSteamEls}
+  </g>
+
+  <g clip-path="url(#nowWindow)">
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="${nowValues.join(";")}" keyTimes="${nowKeyTimes.join(";")}" dur="${nowCount * 3.5}s" repeatCount="indefinite"/>
+      ${nowTextEls}
+    </g>
+  </g>
+  ${nowEqBars}
+</svg>`;
+
+// ---------------------------------------------------------------------------
+// assets/latest.svg  (recent releases + workbench)
+// ---------------------------------------------------------------------------
+const latestW = 900;
+const latestH = 300;
+const releaseEmpty = releases.length === 0;
+const releaseRows = [];
+for (let i = 0; i < 3; i += 1) {
+  const release = releases[i];
+  if (!release) continue;
+  const y = 146 + i * 52;
+  const repoW = approxWidth(release.repo, 14.5);
+  const dateText = formatDate(release.publishedAt);
+  const title = truncate(release.title || "Release published", 382, 13);
+  const tagX = 46 + repoW + 8;
+  releaseRows.push(`<text x="46" y="${y}" class="sans" font-size="14.5" font-weight="600" fill="#1D1D1F">${esc(release.repo)}</text><text x="${tagX.toFixed(1)}" y="${y}" class="sans" font-size="13.5" font-weight="600" fill="#0A84FF">${esc(release.tag)}</text><text x="432" y="${y}" text-anchor="end" class="sans" font-size="11.5" fill="#86868B">${esc(dateText)}</text><text x="46" y="${y + 19}" class="sans" font-size="13" fill="#6E6E73">${esc(title)}</text>`);
+}
+const workbenchRows = [];
+for (let i = 0; i < 3; i += 1) {
+  const repo = workbench[i];
+  if (!repo) continue;
+  const y = 146 + i * 52;
+  const nameW = approxWidth(repo.name, 14.5);
+  const langColor = LANG_COLORS[repo.language] || "#8E8E93";
+  const langX = 478 + nameW + 12;
+  const langBlock = repo.language
+    ? `<circle cx="${(langX + 3.5).toFixed(1)}" cy="${(y - 4.5).toFixed(1)}" r="3.5" fill="${langColor}"/><text x="${(langX + 11).toFixed(1)}" y="${y}" class="sans" font-size="11.5" fill="#6E6E73">${esc(repo.language)}</text>`
+    : "";
+  const desc = truncate(repo.description || "No description yet.", 376, 12.5);
+  workbenchRows.push(`<text x="478" y="${y}" class="sans" font-size="14.5" font-weight="600" fill="#1D1D1F">${esc(repo.name)}</text>${langBlock}<text x="854" y="${y}" text-anchor="end" class="sans" font-size="11.5" fill="#86868B">${esc(formatDate(repo.pushedAt))}</text><text x="478" y="${y + 19}" class="sans" font-size="12.5" fill="#6E6E73">${esc(desc)}</text>`);
+}
+const latestDesc = [
+  releases.length ? `Latest releases: ${releases.map((r) => `${r.repo} ${r.tag}${r.title ? ` (${r.title})` : ""}`).join("; ")}.` : "No releases yet.",
+  workbench.length ? `On the workbench: ${workbench.map((w) => `${w.name}${w.language ? ` (${w.language})` : ""}, pushed ${formatDate(w.pushedAt)}`).join("; ")}.` : "No repositories yet.",
+].join(" ");
+const latestSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${latestW}" height="${latestH}" viewBox="0 0 ${latestW} ${latestH}" role="img" aria-labelledby="latestTitle latestDesc" text-rendering="geometricPrecision">
+  <title id="latestTitle">Latest</title>
+  <desc id="latestDesc">${esc(latestDesc)}</desc>
+  <defs>
+    <linearGradient id="ltbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F5F5F7"/>
+    </linearGradient>
+    <radialGradient id="ltglow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#DCE9FF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#DCE9FF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="ltclip"><rect x="6" y="6" width="888" height="${latestH - 12}" rx="28"/></clipPath>
+    <style>.sans { font-family: ${FONT_STACK}; }</style>
+  </defs>
+  <g clip-path="url(#ltclip)">
+    <rect x="6" y="6" width="888" height="${latestH - 12}" fill="url(#ltbg)"/>
+    <circle cx="820" cy="26" r="200" fill="url(#ltglow)"/>
+    <text x="46" y="60" class="sans" font-size="30" font-weight="700" letter-spacing="-0.6" fill="#1D1D1F">Latest.</text>
+    <text x="854" y="60" text-anchor="end" class="sans" font-size="13" fill="#86868B">Updated daily from GitHub</text>
+    <text x="46" y="86" class="sans" font-size="14" fill="#6E6E73">Fresh from the workbench — releases and code in motion.</text>
+    <line x1="450" y1="104" x2="450" y2="266" stroke="#E5E5EA"/>
+    <text x="46" y="116" class="sans" font-size="11" font-weight="600" letter-spacing="1.2" fill="#86868B">RECENT RELEASES</text>
+    <text x="478" y="116" class="sans" font-size="11" font-weight="600" letter-spacing="1.2" fill="#86868B">ON THE WORKBENCH</text>
+    ${releaseEmpty ? `<text x="46" y="150" class="sans" font-size="13" fill="#86868B">No releases yet.</text>` : releaseRows.join("\n    ")}
+    ${workbench.length === 0 ? `<text x="478" y="150" class="sans" font-size="13" fill="#86868B">No repositories yet.</text>` : workbenchRows.join("\n    ")}
+  </g>
+  <rect x="6.5" y="6.5" width="887" height="${latestH - 13}" rx="27.5" fill="none" stroke="#D2D2D7" stroke-opacity="0.65"/>
+</svg>`;
+
+// ---------------------------------------------------------------------------
 // Dark theme variants
 // ---------------------------------------------------------------------------
 // Light templates are the single source of truth. Dark variants are derived with
@@ -572,6 +784,10 @@ await writeFile(resolve(assetsDir, "activity.svg"), activitySvg, "utf8");
 await writeFile(resolve(assetsDir, "languages.svg"), languagesSvg, "utf8");
 await writeFile(resolve(assetsDir, "activity-dark.svg"), makeDark(activitySvg), "utf8");
 await writeFile(resolve(assetsDir, "languages-dark.svg"), makeDark(languagesSvg), "utf8");
+await writeFile(resolve(assetsDir, "now.svg"), nowSvg, "utf8");
+await writeFile(resolve(assetsDir, "now-dark.svg"), makeDark(nowSvg), "utf8");
+await writeFile(resolve(assetsDir, "latest.svg"), latestSvg, "utf8");
+await writeFile(resolve(assetsDir, "latest-dark.svg"), makeDark(latestSvg), "utf8");
 await writeFile(resolve(assetsDir, "starred-header.svg"), starHeaderSvg, "utf8");
 await writeFile(resolve(assetsDir, "starred-header-dark.svg"), makeDark(starHeaderSvg), "utf8");
 const expectedStarredFiles = new Set(["starred-header.svg", "starred-header-dark.svg"]);
@@ -593,6 +809,7 @@ for (const file of await readdir(assetsDir)) {
 // Keep the linked rows in README in sync with the newest starred repositories.
 const readmePath = resolve(ROOT, "README.md");
 let readmeSource = await readFile(readmePath, "utf8");
+const originalReadme = readmeSource;
 const starStart = "<!-- STARRED:START -->";
 const starEnd = "<!-- STARRED:END -->";
 const startPos = readmeSource.indexOf(starStart);
@@ -617,15 +834,50 @@ if (startPos >= 0 && endPos > startPos) {
     section.push("  </a>");
     section.push("</p>");
   });
-  const nextReadme = readmeSource.slice(0, startPos + starStart.length) + "\n" + section.join("\n") + "\n" + readmeSource.slice(endPos);
-  if (nextReadme !== readmeSource) {
-    await writeFile(readmePath, nextReadme, "utf8");
-    console.log("Updated README starred section.");
-  }
+  readmeSource = readmeSource.slice(0, startPos + starStart.length) + "\n" + section.join("\n") + "\n" + readmeSource.slice(endPos);
 } else {
   console.warn("README starred markers not found; README not updated.");
 }
-console.log("Wrote light and dark variants for activity, languages and starred cards.");
+
+// Keep the Now pill alt text and the Latest card + links in sync with the data.
+function syncReadmeSection(source, startMarker, endMarker, inner, label) {
+  const a = source.indexOf(startMarker);
+  const b = source.indexOf(endMarker);
+  if (a < 0 || b < a) {
+    console.warn(`README ${label} markers not found; README not updated.`);
+    return source;
+  }
+  return source.slice(0, a + startMarker.length) + "\n" + inner + "\n" + source.slice(b);
+}
+const nowBlock = [
+  '<div align="center">',
+  '  <picture>',
+  '    <source media="(prefers-color-scheme: dark)" srcset="./assets/now-dark.svg" />',
+  `    <img src="./assets/now.svg" alt="${esc(`Now: ${nowLinesShown.join("; ")}`)}" />`,
+  '  </picture>',
+  '</div>',
+].join("\n");
+readmeSource = syncReadmeSection(readmeSource, "<!-- NOW:START -->", "<!-- NOW:END -->", nowBlock, "NOW");
+const latestLink = latestRelease
+  ? `<a href="${latestRelease.url}">${esc(latestRelease.repo)} ${esc(latestRelease.tag)}</a> &nbsp;·&nbsp; `
+  : "";
+const latestBlock = [
+  '<div align="center">',
+  '  <picture>',
+  '    <source media="(prefers-color-scheme: dark)" srcset="./assets/latest-dark.svg" />',
+  `    <img src="./assets/latest.svg" alt="${esc(latestDesc)}" width="100%" />`,
+  '  </picture>',
+  '</div>',
+  `<p align="center"><sub>${latestLink}<a href="https://github.com/${USERNAME}?tab=repositories">All repositories</a></sub></p>`,
+].join("\n");
+readmeSource = syncReadmeSection(readmeSource, "<!-- LATEST:START -->", "<!-- LATEST:END -->", latestBlock, "LATEST");
+if (readmeSource !== originalReadme) {
+  await writeFile(readmePath, readmeSource, "utf8");
+  console.log("Updated README now/latest/starred sections.");
+}
+console.log("Wrote light and dark variants for activity, languages, now, latest and starred cards.");
 console.log(`  contributions: ${totalContributions} since ${sinceLabel}; active days ${activeDays}; longest streak ${longestStreak}; peak day ${peakDay}; current streak ${currentStreak}`);
 console.log(`  languages: ${visibleLangs.map((lang) => `${lang.name} ${lang.display.toFixed(1)}%`).join(", ")}`);
 console.log(`  starred: ${starred.map((repo) => `${repo.full} (${repo.stars} stars, ${repo.starredAt.slice(0, 10)})`).join("; ")}`);
+console.log(`  releases: ${releases.map((r) => `${r.repo} ${r.tag}${r.title ? ` — ${r.title}` : ""}`).join("; ") || "(none)"}`);
+console.log(`  now: ${nowLinesShown.join("; ")}`);

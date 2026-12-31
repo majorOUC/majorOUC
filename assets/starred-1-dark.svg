@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="112" viewBox="0 0 900 112" role="img" aria-labelledby="srTitle0 srDesc0" text-rendering="geometricPrecision">
   <title id="srTitle0">WonderLantern / wonder-lantern-z30</title>
-  <desc id="srDesc0">Source-based Nikon Z30 C 1.20 firmware extensions and patch tools Python. 835 stars. Starred Dec 10, 2026.</desc>
+  <desc id="srDesc0">Source-based Nikon Z30 C 1.20 firmware extensions and patch tools Python. 850 stars. Starred Dec 10, 2026.</desc>
   <defs>
     <linearGradient id="sbg0" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#171D27"/>
@@ -21,12 +21,12 @@
     <text x="70" y="52" text-anchor="middle" class="sans" font-size="19" font-weight="700" fill="#FFFFFF">WL</text>
     <text x="112" y="38" class="sans" font-size="17" fill="#A1A1A6"><tspan font-weight="500">WonderLantern</tspan><tspan fill="#8E8E93"> / </tspan><tspan font-weight="600" fill="#F5F5F7">wonder-lantern-z30</tspan></text>
     <path d="M8 1.2l1.94 3.93 4.34.63-3.14 3.06.74 4.32L8 11.1l-3.88 2.04.74-4.32L1.72 5.76l4.34-.63L8 1.2z" fill="#FF9F0A" transform="translate(809.6 24) scale(0.875)"/>
-    <text x="856" y="38" text-anchor="end" class="sans" font-size="16" font-weight="600" fill="#F5F5F7">835</text>
+    <text x="856" y="38" text-anchor="end" class="sans" font-size="16" font-weight="600" fill="#F5F5F7">850</text>
     <text x="112" y="60" class="sans" font-size="13.5" fill="#A1A1A6">Source-based Nikon Z30 C 1.20 firmware extensions and patch tools</text>
     <circle cx="117" cy="73.5" r="4" fill="#4B8BBE"/><text x="127" y="78" class="sans" font-size="12" fill="#A1A1A6">Python</text>
     <text x="182.6" y="78" class="sans" font-size="12" fill="#8E8E93">Starred Dec 10, 2026</text>
     <rect x="112" y="91" width="744" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.10"/>
-    <rect x="112" y="91" width="146" height="5" rx="2.5" fill="url(#sg0)"/>
+    <rect x="112" y="91" width="148" height="5" rx="2.5" fill="url(#sg0)"/>
   </g>
   <rect x="6.5" y="6.5" width="887" height="99" rx="25.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.14"/>
 </svg>
