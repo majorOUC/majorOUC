@@ -21,6 +21,15 @@
 </div>
 
 
+## Contribution snake
+
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/majorOUC/majorOUC/output/github-snake-dark.svg" />
+    <img src="https://raw.githubusercontent.com/majorOUC/majorOUC/output/github-snake.svg" alt="A snake eating through my GitHub contribution graph" width="100%" />
+  </picture>
+</div>
+
 ## Tech stack
 
 <div align="center">
