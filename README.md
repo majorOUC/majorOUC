@@ -1,10 +1,9 @@
 ## Hi there 👋
 
-- 🔭 Backend developer by trade — Java, Rust and TypeScript are my daily tools
-- 🧰 Building **LinuxSSH**, a macOS-style SSH client for Windows (Tauri 2 + Rust + React)
-- 🧪 Indie AI toolmaker — turning small ideas into tools I actually use
-- 📍 Also building **[Coffee Atlas](https://coffee-atlas-31p.pages.dev/)**
-- ☕ Powered by coffee
+- 🛠️ Backend developer by day — Java, Rust, TypeScript
+- 🧰 Side quest: **LinuxSSH**, a macOS-style SSH client for Windows
+- 🧪 Indie AI toolmaker — building the tools I wish existed
+- ☕ Also brewing **[Coffee Atlas](https://coffee-atlas-31p.pages.dev/)** — powered by coffee, obviously.
 
 <!-- NOW:START -->
 <div align="center">
