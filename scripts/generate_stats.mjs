@@ -595,13 +595,13 @@ const starRowSvgs = starred.map((repo, i) => {
 });
 
 // ---------------------------------------------------------------------------
-// assets/now.svg  (data-driven "now" pill)
+// assets/now.svg  (data-driven "now" line: coffee cup + cycling facts, no pill)
 // ---------------------------------------------------------------------------
 const nowW = 900;
-const nowH = 76;
-const nowLinesShown = nowLines.map((line) => truncate(line, 400, 16));
+const nowH = 72;
+const nowLinesShown = nowLines.map((line) => truncate(line, 300, 16));
 const nowCount = nowLinesShown.length;
-const nowStep = 34;
+const nowStep = 28;
 const nowSeg = 1 / nowCount;
 const nowValues = [];
 const nowKeyTimes = [];
@@ -612,66 +612,52 @@ for (let k = 0; k < nowCount; k += 1) {
 nowValues.push(`0 ${-nowStep * nowCount}`, "0 0");
 nowKeyTimes.push((nowCount * nowSeg * 0.97).toFixed(3), "1");
 const nowTextEls = [...nowLinesShown, nowLinesShown[0]]
-  .map((line, i) => `<text x="248" y="${46 + i * nowStep}" class="sans line" fill="#1D1D1F">${esc(line)}</text>`)
+  .map((line, i) => `<text x="357" y="${42 + i * nowStep}" class="sans line" fill="#1D1D1F">${esc(line)}</text>`)
   .join("\n      ");
-const nowEqBars = [
-  { x: 672, heights: "6;14;8;16;6", dur: "1.2s" },
-  { x: 679, heights: "15;6;13;5;15", dur: "1.5s" },
-  { x: 686, heights: "9;16;6;12;9", dur: "1.05s" },
-  { x: 693, heights: "12;5;15;7;12", dur: "1.35s" },
-]
-  .map((bar) => {
-    const hs = bar.heights.split(";").map(Number);
-    const ys = hs.map((h) => 49 - h).join(";");
-    return `<rect x="${bar.x}" y="34" width="3.5" height="8" rx="1.75" fill="#0A84FF"><animate attributeName="height" values="${bar.heights}" dur="${bar.dur}" repeatCount="indefinite"/><animate attributeName="y" values="${ys}" dur="${bar.dur}" repeatCount="indefinite"/></rect>`;
-  })
-  .join("\n  ");
-const nowSteamEls = [
-  { x: 213, y: 31, delay: "0s", dur: "2.8s" },
-  { x: 220, y: 29, delay: "0.6s", dur: "3.1s" },
-  { x: 227, y: 31, delay: "1.1s", dur: "2.6s" },
-]
-  .map((st) => `<rect x="${st.x}" y="${st.y}" width="2.5" height="4" fill="#FFFFFF" opacity="0.75"><animate attributeName="opacity" values="0.75;0.45;0" dur="${st.dur}" begin="${st.delay}" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -7" dur="${st.dur}" begin="${st.delay}" repeatCount="indefinite"/></rect>`)
-  .join("\n    ");
 const nowSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${nowW}" height="${nowH}" viewBox="0 0 ${nowW} ${nowH}" role="img" aria-labelledby="nowTitle nowDesc" text-rendering="geometricPrecision">
   <title id="nowTitle">Now</title>
   <desc id="nowDesc">${esc(nowLinesShown.join("; "))}.</desc>
   <defs>
-    <linearGradient id="nowIcon" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0A84FF"/>
-      <stop offset="0.55" stop-color="#5E5CE6"/>
-      <stop offset="1" stop-color="#BF5AF2"/>
-    </linearGradient>
-    <linearGradient id="nowBg" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#F5F5F7"/>
-    </linearGradient>
-    <clipPath id="nowWindow"><rect x="248" y="29" width="404" height="26"/></clipPath>
-    <clipPath id="nowTile"><rect x="206" y="23" width="30" height="30" rx="9"/></clipPath>
+    <clipPath id="nowWindow"><rect x="357" y="26" width="300" height="26"/></clipPath>
     <style>
       .sans { font-family: ${FONT_STACK}; }
       .line { font-size: 16px; font-weight: 500; }
     </style>
   </defs>
 
-  <rect x="190" y="14" width="520" height="48" rx="24" fill="url(#nowBg)" stroke="#D2D2D7" stroke-opacity="0.65"/>
-  <g clip-path="url(#nowTile)">
-    <rect x="206" y="23" width="30" height="30" fill="url(#nowIcon)"/>
-    <rect x="212" y="35" width="14" height="4" fill="#5B3A22"/>
-    <rect x="212" y="39" width="14" height="8" fill="#FFFFFF"/>
-    <rect x="226" y="38" width="4" height="2" fill="#FFFFFF"/>
-    <rect x="230" y="38" width="2" height="7" fill="#FFFFFF"/>
-    <rect x="226" y="44" width="4" height="2" fill="#FFFFFF"/>
-    ${nowSteamEls}
+  <g transform="translate(244 17)" fill="none" stroke="#1D1D1F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 7 2 C 5 -1 9 -2.5 7 -6" stroke="#86868B" stroke-width="1.4">
+      <animate attributeName="opacity" values="0.15;0.7;0.15" dur="2.8s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="0 1;0 -3;0 1" dur="2.8s" repeatCount="indefinite"/>
+    </path>
+    <path d="M 11.5 1 C 9.5 -2 13.5 -3.5 11.5 -7" stroke="#86868B" stroke-width="1.4">
+      <animate attributeName="opacity" values="0.15;0.7;0.15" dur="3.2s" begin="0.5s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="0 1;0 -3.5;0 1" dur="3.2s" begin="0.5s" repeatCount="indefinite"/>
+    </path>
+    <path d="M 16 2 C 14 -1 18 -2.5 16 -6" stroke="#86868B" stroke-width="1.4">
+      <animate attributeName="opacity" values="0.15;0.65;0.15" dur="2.6s" begin="0.9s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="0 1;0 -3;0 1" dur="2.6s" begin="0.9s" repeatCount="indefinite"/>
+    </path>
+    <path d="M 21 10 C 29 10 29 19 21 19"/>
+    <path d="M 1 6 H 21 L 19.4 21.2 C 19.2 23 17.8 24.2 16 24.2 H 6 C 4.2 24.2 2.8 23 2.6 21.2 Z" fill="none"/>
+    <ellipse cx="7.5" cy="14.5" rx="1.4" ry="1.4" fill="#1D1D1F" stroke="none">
+      <animate attributeName="ry" values="1.4;1.4;0.15;1.4;1.4" keyTimes="0;0.86;0.9;0.94;1" dur="4.8s" repeatCount="indefinite"/>
+    </ellipse>
+    <ellipse cx="14.5" cy="14.5" rx="1.4" ry="1.4" fill="#1D1D1F" stroke="none">
+      <animate attributeName="ry" values="1.4;1.4;0.15;1.4;1.4" keyTimes="0;0.86;0.9;0.94;1" dur="4.8s" repeatCount="indefinite"/>
+    </ellipse>
+    <path d="M 8.6 18 Q 11 20 13.4 18" stroke-width="1.2"/>
+    <path d="M -3 28 H 27" stroke="#86868B" opacity="0.7"/>
   </g>
 
+  <text x="295" y="40" class="sans" font-size="11" font-weight="700" letter-spacing="1.8" fill="#86868B">NOW</text>
+  <line x1="341" y1="24" x2="341" y2="46" stroke="#D2D2D7" stroke-opacity="0.65"/>
   <g clip-path="url(#nowWindow)">
     <g>
       <animateTransform attributeName="transform" type="translate" values="${nowValues.join(";")}" keyTimes="${nowKeyTimes.join(";")}" dur="${nowCount * 3.5}s" repeatCount="indefinite"/>
       ${nowTextEls}
     </g>
   </g>
-  ${nowEqBars}
 </svg>`;
 
 // ---------------------------------------------------------------------------
@@ -772,6 +758,8 @@ function makeDark(svg) {
   swap(`fill=${q}#E8E8ED${q}`, `fill=${q}#FFFFFF${q} fill-opacity=${q}0.10${q}`);
   swap(`fill=${q}#C7C7CC${q}`, `fill=${q}#8E8E93${q}`);
   swap(`stroke=${q}#FFFFFF${q} stroke-width=${q}2${q}`, `stroke=${q}#0E131B${q} stroke-width=${q}2${q}`);
+  swap(`stroke=${q}#1D1D1F${q}`, `stroke=${q}#F5F5F7${q}`);
+  swap(`stroke=${q}#86868B${q}`, `stroke=${q}#8E8E93${q}`);
   return out.replaceAll("#0A84FF", "#4DA3FF");
 }
 
